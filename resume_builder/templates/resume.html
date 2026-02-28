@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Generated Resume{% endblock %}
+
+{% block content %}
+<!-- Shared empty state or error card if accessed directly -->
+<div class="card text-center" id="emptyStateResume" style="display: none;">
+    <h2>No Resume Found</h2>
+    <p>Please go to the Home page and fill out the form to generate your resume.</p>
+    <a href="/" class="btn btn-primary" style="display: inline-flex; margin-top: 1rem;">Go to Home</a>
+</div>
+
+<!-- Output Card -->
+<div class="card" id="outputCardResume" style="display: none;">
+    <div class="card-header">
+        <h2>Your AI-Generated Resume</h2>
+        <p class="subtitle">Review, edit, copy, or download your resume.</p>
+    </div>
+
+    <!-- The actual AI output will go here -->
+    <div class="editor-container">
+        <!-- contenteditable allows users to directly tweak the AI output -->
+        <div id="aiOutputContent" class="document-preview" contenteditable="true">
+            <!-- Output dynamically injected here by JS -->
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="action-buttons">
+        <button id="copyBtn" class="btn btn-secondary">
+            <i data-feather="copy"></i> Copy to Clipboard
+        </button>
+        <button id="downloadPdfBtn" class="btn btn-primary">
+            <i data-feather="download"></i> Download as PDF
+        </button>
+    </div>
+</div>
+
+<script>
+    // Reveal proper section based on localStorage immediately to avoid flicker
+    document.addEventListener("DOMContentLoaded", () => {
+        const storedResume = localStorage.getItem("generatedResume");
+        if (storedResume) {
+            document.getElementById("aiOutputContent").innerHTML = storedResume;
+            document.getElementById("outputCardResume").style.display = "block";
+        } else {
+            document.getElementById("emptyStateResume").style.display = "block";
+        }
+    });
+</script>
+{% endblock %}

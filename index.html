@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder</title>
+    <!-- Import Google Font for modern, clean typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* 1. CSS Variables for easy theming and consistent colors */
+        :root {
+            --primary-color: #2563EB;     /* Modern blue */
+            --primary-hover: #1D4ED8;     /* Darker blue for hover state */
+            --bg-color: #F3F4F6;          /* Light gray background */
+            --card-bg: #FFFFFF;           /* White card background */
+            --text-main: #1F2937;         /* Dark gray for main text */
+            --text-muted: #6B7280;        /* Lighter gray for secondary text */
+            --border-color: #D1D5DB;      /* Light gray border */
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05); /* Soft shadow */
+            --radius: 12px;               /* Rounded corners */
+        }
+
+        /* 2. Basic Reset and Body Styling */
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+
+        /* 3. Centered Container Card Layout */
+        .card-container {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 650px;
+        }
+
+        /* 4. Headings and Text Styling */
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            font-size: 1rem;
+        }
+
+        /* 5. Form Layout and Inputs */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 0.875rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 1rem;
+            box-sizing: border-box;
+            background-color: #F9FAFB;
+            transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+        }
+
+        /* Focus state for inputs */
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            background-color: var(--card-bg);
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* 6. Buttons Styling */
+        .btn-primary {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 1rem;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-primary:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary:disabled {
+            background-color: #9CA3AF;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Loading Spinner Animation */
+        .spinner {
+            display: none; /* Hidden by default */
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 7. Output Section */
+        .output-section {
+            margin-top: 2.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+            display: none; /* Hidden until resume is generated */
+        }
+
+        .output-section.active {
+            display: block;
+        }
+
+        .output-header {
+            font-size: 1.5rem;
+            margin-top: 0;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        /* Generated Resume Display */
+        .resume-content {
+            background-color: #F9FAFB;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            white-space: pre-wrap; /* Preserves formatting and line breaks */
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+            max-height: 500px;
+            overflow-y: auto; /* Adds scrollbar if content is too long */
+        }
+
+        /* Secondary Button (Copy to Clipboard) */
+        .btn-secondary {
+            width: 100%;
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.875rem;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--bg-color);
+        }
+
+        .btn-secondary:active {
+            background-color: #E5E7EB;
+        }
+        
+        /* 8. Responsive adjustments for mobile */
+        @media (max-width: 640px) {
+            .card-container {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Main Container Card -->
+    <div class="card-container">
+        <h1>AI Resume Builder</h1>
+        <p class="subtitle">Fill in your details to generate a professional resume.</p>
+
+        <!-- Input Form -->
+        <form id="resumeForm">
+            <!-- Full Name -->
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" id="fullName" placeholder="John Doe" required>
+            </div>
+
+            <!-- Education -->
+            <div class="form-group">
+                <label for="education">Education</label>
+                <textarea id="education" placeholder="e.g., B.S. in Computer Science, University of Technology, 2019-2023" required></textarea>
+            </div>
+
+            <!-- Skills -->
+            <div class="form-group">
+                <label for="skills">Skills (comma separated)</label>
+                <textarea id="skills" placeholder="e.g., JavaScript, Python, React, Project Management" required></textarea>
+            </div>
+
+            <!-- Experience -->
+            <div class="form-group">
+                <label for="experience">Experience</label>
+                <textarea id="experience" placeholder="e.g., Software Engineer at Tech Corp (2023-Present). Developed key features..." required></textarea>
+            </div>
+
+            <!-- Projects -->
+            <div class="form-group">
+                <label for="projects">Projects</label>
+                <textarea id="projects" placeholder="e.g., E-commerce Website: Built full-stack app using MERN stack..." required></textarea>
+            </div>
+
+            <!-- Submit Button with Loading State -->
+            <button type="submit" id="generateBtn" class="btn-primary">
+                <span class="spinner" id="btnSpinner"></span>
+                <span id="btnText">Generate Resume</span>
+            </button>
+        </form>
+
+        <!-- Output Section (hidden initially) -->
+        <div id="outputSection" class="output-section">
+            <h2 class="output-header">Your Generated Resume</h2>
+            
+            <!-- Where the AI response will be displayed -->
+            <div id="resumeOutput" class="resume-content"></div>
+            
+            <!-- Copy to Clipboard Button -->
+            <button type="button" id="copyBtn" class="btn-secondary">
+                <!-- SVG Icon for Copy -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy to Clipboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // 1. Get DOM Elements mapping
+        const form = document.getElementById('resumeForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const btnText = document.getElementById('btnText');
+        const btnSpinner = document.getElementById('btnSpinner');
+        const outputSection = document.getElementById('outputSection');
+        const resumeOutput = document.getElementById('resumeOutput');
+        const copyBtn = document.getElementById('copyBtn');
+
+        // IMPORTANT: Replace with your actual OpenAI API Key
+        const OPENAI_API_KEY = "YOUR_OPENAI_API_KEY";
+
+        // 2. Handle form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Prevent page from reloading on form submit
+
+            // Collect all input values from the form
+            const name = document.getElementById('fullName').value.trim();
+            const education = document.getElementById('education').value.trim();
+            const skills = document.getElementById('skills').value.trim();
+            const experience = document.getElementById('experience').value.trim();
+            const projects = document.getElementById('projects').value.trim();
+
+            // Set the button to "Generating..." loading state
+            setLoadingState(true);
+            
+            // Hide previous output if generating again
+            outputSection.classList.remove('active');
+            resumeOutput.textContent = '';
+
+            try {
+                // 3. Prepare the exact prompt required by substituting the variables
+                const promptContent = `You are a professional resume writer.
+
+Create a clean, modern, ATS-friendly resume using the details below.
+
+Structure:
+1. Full Name as Heading
+2. Professional Summary (3-4 lines)
+3. Skills (bullet points)
+4. Education
+5. Experience (bullet points with achievements)
+6. Projects (bullet points with impact)
+
+Keep it concise, professional, and achievement-oriented.
+Only output the resume content.
+
+User Details:
+Name: ${name}
+Education: ${education}
+Skills: ${skills}
+Experience: ${experience}
+Projects: ${projects}`;
+
+                // 4. Send POST request to OpenAI API using fetch()
+                const response = await fetch("https://api.openai.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${OPENAI_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o-mini",
+                        temperature: 0.7,
+                        messages: [
+                            {
+                                role: "user",
+                                content: promptContent
+                            }
+                        ]
+                    })
+                });
+
+                // Check for HTTP errors (e.g., unauthorized if API key is wrong)
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error?.message || "Failed to generate resume.");
+                }
+
+                // Parse the JSON response from OpenAI
+                const data = await response.json();
+                const generatedResume = data.choices[0].message.content;
+
+                // 5. Display the AI response inside the output section
+                resumeOutput.textContent = generatedResume;
+                outputSection.classList.add('active'); // Show the output area
+                
+                // Scroll to the output smoothly for better UX
+                outputSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (error) {
+                // Handle any errors gracefully (e.g., invalid API key, no internet)
+                console.error("Error generating resume:", error);
+                
+                // If it's the placeholder key error, prompt the user directly to change it
+                if (OPENAI_API_KEY === "YOUR_OPENAI_API_KEY") {
+                    alert("Please replace 'YOUR_OPENAI_API_KEY' in the code with your actual OpenAI API key.");
+                } else {
+                    alert(`Error: ${error.message}\n\nPlease check your API key and try again.`);
+                }
+            } finally {
+                // 6. Remove loading state regardless of whether the request succeeded or failed
+                setLoadingState(false);
+            }
+        });
+
+        // Helper Function to toggle the UI loading state
+        function setLoadingState(isLoading) {
+            if (isLoading) {
+                generateBtn.disabled = true;
+                btnText.textContent = "Generating...";
+                btnSpinner.style.display = "inline-block";
+            } else {
+                generateBtn.disabled = false;
+                btnText.textContent = "Generate Resume";
+                btnSpinner.style.display = "none";
+            }
+        }
+
+        // 7. Handle "Copy to Clipboard" functionality
+        copyBtn.addEventListener('click', async () => {
+            const contentToCopy = resumeOutput.textContent;
+            if (!contentToCopy) return;
+
+            try {
+                // Use the modern clipboard API to copy text
+                await navigator.clipboard.writeText(contentToCopy);
+                
+                // Show temporary success state on the button
+                const originalText = copyBtn.innerHTML;
+                copyBtn.innerHTML = `
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 8px;">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    <span style="color: #10B981">Copied!</span>
+                `;
+                
+                // Revert button text back after 2 seconds
+                setTimeout(() => {
+                    copyBtn.innerHTML = originalText;
+                }, 2000);
+                
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                alert("Failed to copy to clipboard (your browser might block this).");
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Resume Builder{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header text-center">
+        <h1>AI Resume Builder</h1>
+        <p class="subtitle">Fill in your details below. Our AI will generate a professional, ATS-friendly resume for
+            you.</p>
+    </div>
+
+    <form id="resumeForm" class="form-container">
+        <!-- Full Name -->
+        <div class="form-group">
+            <label for="name">Full Name <span class="required">*</span></label>
+            <input type="text" id="name" name="name" placeholder="e.g. Jane Doe" required>
+        </div>
+
+        <!-- Education -->
+        <div class="form-group">
+            <label for="education">Education <span class="required">*</span></label>
+            <textarea id="education" name="education"
+                placeholder="e.g. B.S. in Computer Science, State University, 2020-2024" required></textarea>
+        </div>
+
+        <!-- Skills -->
+        <div class="form-group">
+            <label for="skills">Skills <span class="required">*</span></label>
+            <textarea id="skills" name="skills" placeholder="e.g. Python, SQL, Project Management, Communication"
+                required></textarea>
+        </div>
+
+        <!-- Experience -->
+        <div class="form-group">
+            <label for="experience">Experience <span class="required">*</span></label>
+            <textarea id="experience" name="experience"
+                placeholder="e.g. Software Engineer Intern at TechCorp. Developed API endpoints..." required></textarea>
+        </div>
+
+        <!-- Projects -->
+        <div class="form-group">
+            <label for="projects">Projects <span class="required">*</span></label>
+            <textarea id="projects" name="projects"
+                placeholder="e.g. E-Commerce Website: Built a full-stack web app using React and Node.js..."
+                required></textarea>
+        </div>
+
+        <!-- Generate Button -->
+        <button type="submit" class="btn btn-primary btn-block" id="generateResumeBtn">
+            <span class="spinner" id="resumeSpinner">
+                <i data-feather="loader"></i>
+            </span>
+            <span id="resumeBtnText">Generate Resume</span>
+        </button>
+    </form>
+</div>
+{% endblock %}
